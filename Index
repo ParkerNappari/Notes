@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Notes">
+<meta name="theme-color" content="#050B18">
+<title>Notes</title>
+
+<!-- Inline SVG favicon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A1A2F'/%3E%3Crect x='3' y='3' width='26' height='26' rx='5' fill='none' stroke='%232ECBFF' stroke-width='1.5' stroke-opacity='0.6'/%3E%3Crect x='13' y='9' width='6' height='6' rx='1.5' fill='%232ECBFF'/%3E%3Cpath d='M9 18h14M9 22h10' stroke='%232ECBFF' stroke-width='1.5' stroke-linecap='round' stroke-opacity='0.5'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230A1A2F'/%3E%3Crect x='16' y='16' width='148' height='148' rx='28' fill='none' stroke='%232ECBFF' stroke-width='8' stroke-opacity='0.6'/%3E%3Crect x='68' y='45' width='44' height='44' rx='9' fill='%232ECBFF'/%3E%3Cpath d='M45 112h90M45 136h70' stroke='%232ECBFF' stroke-width='10' stroke-linecap='round' stroke-opacity='0.5'/%3E%3C/svg%3E">
+
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy-darkest: #050B18;
+  --navy-dark: #0A1A2F;
+  --navy-elevated: #1A3A5C;
+  --cyan: #2ECBFF;
+  --cyan-light: #5FDFFF;
+  --ice: #CFEFFF;
+  --ice-light: #E6F7FF;
+  --steel: #3A5F7A;
+  --steel-light: #4A7A9B;
+  --font-main: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html {
+  height: 100%;
+  height: -webkit-fill-available;
+}
+
+body {
+  height: 100%;
+  min-height: -webkit-fill-available;
+  background: var(--navy-darkest);
+  color: var(--ice);
+  font-family: var(--font-main);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--navy-dark);
+  border-right: 1px solid rgba(46,203,255,0.12);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.sidebar::before {
+  content: '';
+  position: absolute;
+  top: -60px; left: -60px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(46,203,255,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.logo {
+  padding: 16px 16px 14px;
+  padding-top: calc(16px + var(--safe-top));
+  border-bottom: 1px solid rgba(46,203,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo-mark { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 30px; height: 30px;
+  border: 1.5px solid var(--cyan);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.logo-icon::after {
+  content: '';
+  width: 9px; height: 9px;
+  background: var(--cyan);
+  border-radius: 2px;
+  box-shadow: 0 0 7px rgba(46,203,255,0.6);
+}
+.logo-text { font-size: 17px; font-weight: 600; color: var(--ice-light); letter-spacing: 0.02em; }
+.logo-text span { color: var(--cyan); }
+
+.btn-close-sidebar {
+  display: none;
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(58,95,122,0.35);
+  background: transparent;
+  color: var(--steel-light);
+  cursor: pointer;
+  align-items: center; justify-content: center;
+}
+
+.sidebar-actions {
+  padding: 12px 10px;
+  border-bottom: 1px solid rgba(46,203,255,0.06);
+}
+.btn-new {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(46,203,255,0.1);
+  border: 1px solid rgba(46,203,255,0.25);
+  border-radius: 8px;
+  color: var(--cyan-light);
+  font-family: var(--font-main);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  transition: background 0.15s, border-color 0.15s;
+  -webkit-appearance: none;
+}
+.btn-new:hover, .btn-new:active {
+  background: rgba(46,203,255,0.18);
+  border-color: rgba(46,203,255,0.4);
+}
+
+.search-wrap { padding: 10px 10px 6px; }
+.search-wrap-inner { position: relative; }
+.search-input {
+  width: 100%;
+  padding: 8px 10px 8px 32px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(58,95,122,0.4);
+  border-radius: 7px;
+  color: var(--ice);
+  font-family: var(--font-main);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+}
+.search-input::placeholder { color: var(--steel); }
+.search-input:focus { border-color: rgba(46,203,255,0.35); }
+.search-icon {
+  position: absolute;
+  left: 9px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--steel);
+  pointer-events: none;
+}
+
+.notes-list {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 8px;
+}
+.notes-list::-webkit-scrollbar { width: 4px; }
+.notes-list::-webkit-scrollbar-thumb { background: rgba(46,203,255,0.15); border-radius: 2px; }
+
+.note-item {
+  padding: 11px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 3px;
+  border: 1px solid transparent;
+  transition: background 0.1s, border-color 0.1s;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.note-item:active { background: rgba(255,255,255,0.06); }
+.note-item.active {
+  background: rgba(46,203,255,0.08);
+  border-color: rgba(46,203,255,0.2);
+}
+.note-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 20%; bottom: 20%;
+  width: 2px;
+  background: var(--cyan);
+  border-radius: 1px;
+  box-shadow: 0 0 6px rgba(46,203,255,0.5);
+}
+.note-item-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ice);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+.note-item.active .note-item-title { color: var(--cyan-light); }
+.note-item-preview {
+  font-size: 12px;
+  color: var(--steel);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.note-item-date {
+  font-size: 10.5px;
+  color: var(--steel);
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  opacity: 0.7;
+}
+
+.empty-list {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--steel);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.empty-list .dot {
+  width: 40px; height: 40px;
+  border: 1.5px dashed rgba(46,203,255,0.2);
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(46,203,255,0.3);
+  font-size: 20px;
+}
+
+.sidebar-footer {
+  padding: 10px 14px;
+  padding-bottom: calc(10px + var(--safe-bottom));
+  border-top: 1px solid rgba(46,203,255,0.06);
+}
+.note-count { font-size: 11px; color: var(--steel); font-family: var(--font-mono); }
+
+/* ── EDITOR ── */
+.editor-pane {
+  display: flex;
+  flex-direction: column;
+  background: var(--navy-darkest);
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+.editor-pane::after {
+  content: '';
+  position: absolute;
+  bottom: -100px; right: -100px;
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, rgba(46,203,255,0.03) 0%, transparent 65%);
+  pointer-events: none;
+}
+.grid-bg {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(46,203,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46,203,255,0.015) 1px, transparent 1px);
+  background-size: 36px 36px;
+  pointer-events: none;
+}
+
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  padding-top: calc(12px + var(--safe-top));
+  border-bottom: 1px solid rgba(46,203,255,0.07);
+  flex-shrink: 0;
+  gap: 10px;
+  z-index: 1;
+}
+.toolbar-left { display: flex; align-items: center; gap: 8px; }
+.toolbar-right { display: flex; align-items: center; gap: 8px; }
+
+.btn-back {
+  display: none;
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(58,95,122,0.35);
+  background: transparent;
+  color: var(--cyan-light);
+  cursor: pointer;
+  align-items: center; justify-content: center;
+  flex-shrink: 0;
+  -webkit-appearance: none;
+}
+
+.btn-icon {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(58,95,122,0.3);
+  background: transparent;
+  color: var(--steel-light);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.12s;
+  flex-shrink: 0;
+  -webkit-appearance: none;
+}
+.btn-icon:hover, .btn-icon:active { background: rgba(255,255,255,0.05); color: var(--cyan); border-color: rgba(46,203,255,0.25); }
+
+.btn-delete { border-color: rgba(220,80,80,0.25); color: rgba(220,120,120,0.7); }
+.btn-delete:hover, .btn-delete:active {
+  background: rgba(220,80,80,0.1);
+  color: rgba(240,100,100,1);
+  border-color: rgba(220,80,80,0.45);
+}
+
+.save-status {
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  color: var(--steel);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 76px;
+}
+.save-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--steel);
+  transition: background 0.3s, box-shadow 0.3s;
+  flex-shrink: 0;
+}
+.save-dot.saved { background: var(--cyan); box-shadow: 0 0 5px rgba(46,203,255,0.5); }
+.save-dot.unsaved { background: #f0a040; box-shadow: 0 0 5px rgba(240,160,60,0.4); }
+
+.title-input {
+  width: 100%;
+  padding: 18px 20px 4px;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font-main);
+  font-size: clamp(18px, 4vw, 24px);
+  font-weight: 600;
+  color: var(--ice-light);
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+  -webkit-appearance: none;
+}
+.title-input::placeholder { color: rgba(58,95,122,0.5); }
+
+.meta-bar {
+  padding: 4px 20px 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(46,203,255,0.05);
+  flex-wrap: wrap;
+}
+.meta-item {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--steel);
+}
+
+.body-input {
+  flex: 1;
+  padding: 18px 20px;
+  padding-bottom: calc(18px + var(--safe-bottom));
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font-main);
+  font-size: 15px;
+  color: var(--ice);
+  line-height: 1.85;
+  resize: none;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.body-input::placeholder { color: rgba(58,95,122,0.4); }
+.body-input::-webkit-scrollbar { width: 5px; }
+.body-input::-webkit-scrollbar-thumb { background: rgba(46,203,255,0.1); border-radius: 3px; }
+
+.welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  gap: 14px;
+  text-align: center;
+  z-index: 1;
+}
+.welcome-icon {
+  width: 58px; height: 58px;
+  border: 1.5px solid rgba(46,203,255,0.15);
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 6px;
+}
+.welcome-title { font-size: 17px; font-weight: 500; color: var(--ice); }
+.welcome-sub { font-size: 13.5px; color: var(--steel); max-width: 240px; line-height: 1.7; }
+
+.toast {
+  position: fixed;
+  bottom: calc(20px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(70px);
+  background: var(--navy-elevated);
+  border: 1px solid rgba(46,203,255,0.2);
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-size: 12.5px;
+  color: var(--cyan-light);
+  font-family: var(--font-mono);
+  transition: transform 0.25s ease;
+  z-index: 200;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(5,11,24,0.72);
+  z-index: 50;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity 0.28s;
+  pointer-events: none;
+}
+.overlay.show { opacity: 1; pointer-events: all; }
+
+.fab {
+  display: none;
+  position: fixed;
+  bottom: calc(22px + var(--safe-bottom));
+  right: 20px;
+  width: 54px; height: 54px;
+  background: var(--cyan);
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px rgba(46,203,255,0.35);
+  z-index: 30;
+  transition: transform 0.15s, box-shadow 0.15s;
+  color: var(--navy-darkest);
+  -webkit-appearance: none;
+}
+.fab:active { transform: scale(0.92); box-shadow: 0 2px 12px rgba(46,203,255,0.2); }
+
+/* ════════════════════════════
+   MOBILE  ≤ 640px
+   ════════════════════════════ */
+@media (max-width: 640px) {
+  .app {
+    grid-template-columns: 1fr;
+    position: relative;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: min(300px, 85vw);
+    z-index: 60;
+    transform: translateX(-105%);
+    transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+  }
+  .sidebar.open { transform: translateX(0); }
+
+  .btn-close-sidebar { display: flex; }
+  .overlay { display: block; }
+  .btn-back { display: flex; }
+  .sidebar-actions { display: none; }
+  .fab { display: flex; }
+
+  .editor-pane { grid-column: 1; }
+
+  .title-input { padding: 14px 14px 4px; font-size: 20px; }
+  .meta-bar { padding: 4px 14px 8px; }
+  .body-input { padding: 14px; padding-bottom: calc(90px + var(--safe-bottom)); }
+  .editor-toolbar { padding: 10px 12px; padding-top: calc(10px + var(--safe-top)); }
+}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-mark">
+        <div class="logo-icon"></div>
+        <span class="logo-text"><span>Notes</span></span>
+      </div>
+      <button class="btn-close-sidebar" onclick="closeSidebar()" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sidebar-actions">
+      <button class="btn-new" onclick="createNote()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        New Note
+      </button>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search-wrap-inner">
+        <svg class="search-icon" width="13" height="13" viewBox="0 0 13 13" fill="none">
+          <circle cx="5.5" cy="5.5" r="4" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M9 9l2.5 2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <input class="search-input" id="searchInput" type="search" placeholder="Search notes…" oninput="renderList()">
+      </div>
+    </div>
+
+    <div class="notes-list" id="notesList"></div>
+
+    <div class="sidebar-footer">
+      <span class="note-count" id="noteCount">0 notes</span>
+    </div>
+  </aside>
+
+  <main class="editor-pane">
+    <div class="grid-bg"></div>
+
+    <div class="welcome" id="welcomeScreen">
+      <div class="welcome-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="4" y="3" width="20" height="22" rx="3.5" stroke="#2ECBFF" stroke-width="1.4" stroke-opacity="0.45"/>
+          <path d="M9 10h10M9 14h10M9 18h7" stroke="#2ECBFF" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.45"/>
+        </svg>
+      </div>
+      <p class="welcome-title">Notes</p>
+      <p class="welcome-sub">Select a note to edit, or tap + to create one. Everything saves automatically.</p>
+    </div>
+
+    <div id="editorArea" style="display:none; flex-direction:column; flex:1; overflow:hidden; position:relative; z-index:1;">
+      <div class="editor-toolbar">
+        <div class="toolbar-left">
+          <button class="btn-back" onclick="openSidebar()" aria-label="Notes list">
+            <svg width="17" height="17" viewBox="0 0 17 17" fill="none">
+              <path d="M2 4.5h13M2 8.5h13M2 12.5h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <div class="save-status">
+            <div class="save-dot saved" id="saveDot"></div>
+            <span id="saveText">saved</span>
+          </div>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn-icon btn-delete" onclick="deleteNote()" aria-label="Delete note">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+              <path d="M2 4h11M6 4V3a1 1 0 011-1h1a1 1 0 011 1v1M4 4l.6 8.5a1 1 0 001 .9h3.8a1 1 0 001-.9L11 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <input class="title-input" id="titleInput" type="text" placeholder="Note title…" oninput="onEdit()">
+
+      <div class="meta-bar">
+        <span class="meta-item" id="metaDate">—</span>
+        <span class="meta-item" id="metaWords">0 words</span>
+      </div>
+
+      <textarea class="body-input" id="bodyInput" placeholder="Start writing…" oninput="onEdit()"></textarea>
+    </div>
+  </main>
+</div>
+
+<button class="fab" onclick="createNote()" aria-label="New note">
+  <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+    <path d="M11 3v16M3 11h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+</button>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'voltnotes_v1';
+let notes = [], activeId = null, saveTimer = null;
+const isMobile = () => window.innerWidth <= 640;
+
+function loadNotes() {
+  try { notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e) { notes = []; }
+}
+function saveNotes() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(notes)); } catch(e) {}
+}
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function createNote() {
+  closeSidebar();
+  const note = { id: genId(), title: '', body: '', created: new Date().toISOString(), updated: new Date().toISOString() };
+  notes.unshift(note);
+  saveNotes();
+  renderList();
+  selectNote(note.id);
+  setTimeout(() => document.getElementById('titleInput').focus(), 80);
+}
+
+function selectNote(id) {
+  activeId = id;
+  const note = notes.find(n => n.id === id);
+  if (!note) return;
+  document.getElementById('welcomeScreen').style.display = 'none';
+  const area = document.getElementById('editorArea');
+  area.style.display = 'flex';
+  document.getElementById('titleInput').value = note.title;
+  document.getElementById('bodyInput').value = note.body;
+  updateMeta(note);
+  setSaveStatus('saved');
+  renderList();
+  if (isMobile()) closeSidebar();
+}
+
+function updateMeta(note) {
+  const d = new Date(note.updated);
+  document.getElementById('metaDate').textContent =
+    d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) + ' · ' +
+    d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  const w = note.body.trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById('metaWords').textContent = `${w} word${w !== 1 ? 's' : ''}`;
+}
+
+function onEdit() {
+  if (!activeId) return;
+  setSaveStatus('unsaved');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(commitSave, 900);
+}
+function commitSave() {
+  if (!activeId) return;
+  const note = notes.find(n => n.id === activeId);
+  if (!note) return;
+  note.title = document.getElementById('titleInput').value;
+  note.body  = document.getElementById('bodyInput').value;
+  note.updated = new Date().toISOString();
+  notes.sort((a,b) => new Date(b.updated) - new Date(a.updated));
+  saveNotes(); renderList(); updateMeta(note); setSaveStatus('saved');
+}
+function setSaveStatus(s) {
+  document.getElementById('saveDot').className = 'save-dot ' + s;
+  document.getElementById('saveText').textContent = s === 'saved' ? 'saved' : 'saving…';
+}
+
+function deleteNote() {
+  if (!activeId) return;
+  const idx = notes.findIndex(n => n.id === activeId);
+  if (idx === -1) return;
+  notes.splice(idx, 1);
+  saveNotes();
+  activeId = null;
+  if (notes.length > 0) {
+    selectNote(notes[Math.min(idx, notes.length-1)].id);
+  } else {
+    document.getElementById('editorArea').style.display = 'none';
+    document.getElementById('welcomeScreen').style.display = '';
+  }
+  renderList();
+  showToast('Note deleted');
+}
+
+function renderList() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const filtered = notes.filter(n => n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q));
+  const c = document.getElementById('notesList');
+  document.getElementById('noteCount').textContent = `${notes.length} note${notes.length !== 1 ? 's' : ''}`;
+  if (!filtered.length) {
+    c.innerHTML = `<div class="empty-list"><div class="dot">+</div>${q ? 'No results found' : 'No notes yet.<br>Tap + to create one.'}</div>`;
+    return;
+  }
+  c.innerHTML = filtered.map(n => {
+    const preview = n.body.replace(/\s+/g,' ').trim().slice(0,60) || 'No content';
+    const ds = new Date(n.updated).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    return `<div class="note-item${n.id===activeId?' active':''}" onclick="selectNote('${n.id}')">
+      <div class="note-item-title">${esc(n.title||'Untitled')}</div>
+      <div class="note-item-preview">${esc(preview)}</div>
+      <div class="note-item-date">${ds}</div>
+    </div>`;
+  }).join('');
+}
+
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'n') { e.preventDefault(); createNote(); }
+});
+
+loadNotes();
+renderList();
+</script>
+</body>
+</html>
